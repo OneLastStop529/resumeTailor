@@ -2,7 +2,7 @@
 """
 fetch_jd.py — Fetch a job description URL and save clean text to a file.
 
-For LinkedIn: reads li_at session cookie from ../linkedin_cookies.txt
+For LinkedIn: reads li_at session cookie from LINKEDIN_LI_AT environment variable
   Format:  li_at=AQEDATxxxxxxxxxxxxxxxx
 
 Usage:
@@ -23,7 +23,7 @@ import urllib.request
 import urllib.error
 
 
-LINKEDIN_COOKIE_FILE = "../linkedin_cookies.txt"
+
 
 # Sites that need session cookies (not pre-blocked anymore if cookie exists)
 LINKEDIN_PATTERN = re.compile(r"linkedin\.com", re.IGNORECASE)
@@ -38,15 +38,27 @@ ALWAYS_BLOCKED_PATTERNS = [
 
 
 def load_linkedin_cookie() -> str | None:
-    """Read li_at value from ../linkedin_cookies.txt."""
-    if not os.path.exists(LINKEDIN_COOKIE_FILE):
-        return None
-    with open(LINKEDIN_COOKIE_FILE, "r") as f:
-        for line in f:
-            line = line.strip()
-            if line.startswith("li_at="):
-                return line[len("li_at="):]
-    return None
+    """Credentials come only from the environment, never nearby files."""
+    return os.environ.get("LINKEDIN_LI_AT") or None
+
+
+def is_linkedin(url: str) -> bool:
+    from urllib.parse import urlsplit
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and (host == "linkedin.com" or host.endswith(".linkedin.com"))
+
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        from urllib.parse import urlsplit
+        if urlsplit(newurl).scheme != "https":
+            raise ValueError("Only HTTPS redirects are allowed")
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            redirected.remove_header("Cookie")
+            redirected.remove_header("Csrf-token")
+        return redirected
 
 
 def is_always_blocked(url: str) -> bool:
@@ -67,6 +79,9 @@ def strip_html(html: str) -> str:
 
 def fetch(url: str) -> tuple[str, str]:
     """Returns (content, final_url_after_redirects)."""
+    from urllib.parse import urlsplit
+    if urlsplit(url).scheme != "https":
+        raise ValueError("Job URLs must use HTTPS")
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                       "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -76,11 +91,11 @@ def fetch(url: str) -> tuple[str, str]:
     }
 
     # LinkedIn: inject session cookie
-    if LINKEDIN_PATTERN.search(url):
+    if is_linkedin(url):
         li_at = load_linkedin_cookie()
         if not li_at:
             print("AUTH_BLOCKED: LinkedIn requires li_at cookie — "
-                  "add it to ../linkedin_cookies.txt", file=sys.stderr)
+                  "add it to LINKEDIN_LI_AT environment variable", file=sys.stderr)
             sys.exit(2)
         headers["Cookie"] = f"li_at={li_at}; JSESSIONID=\"ajax:0\""
         headers["Csrf-Token"] = "ajax:0"
@@ -93,7 +108,7 @@ def fetch(url: str) -> tuple[str, str]:
             )
 
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.build_opener(SafeRedirect()).open(req, timeout=15) as resp:
         final_url = resp.url          # URL after any redirects
         data = resp.read(600_000)
     return data.decode("utf-8", errors="replace"), final_url
@@ -144,7 +159,7 @@ def main():
                 if attempt < MAX_ATTEMPTS - 1:
                     continue   # retry
                 print(f"AUTH_BLOCKED: HTTP {e.code} — session may have expired. "
-                      f"Refresh li_at in ../linkedin_cookies.txt", file=sys.stderr)
+                      f"Refresh li_at in LINKEDIN_LI_AT environment variable", file=sys.stderr)
                 sys.exit(2)
             print(f"HTTP error {e.code}: {e}", file=sys.stderr)
             sys.exit(1)
@@ -167,7 +182,7 @@ def main():
                 raw = None
                 continue   # retry after backoff
             print("AUTH_BLOCKED: Login wall detected — li_at cookie may have expired. "
-                  "Refresh it in ../linkedin_cookies.txt", file=sys.stderr)
+                  "Refresh it in LINKEDIN_LI_AT environment variable", file=sys.stderr)
             sys.exit(2)
 
         break   # success
