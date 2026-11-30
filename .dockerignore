@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!pyproject.toml
+!README.md
+!resume_tailor/
+!resume_tailor/**
+!bin/
+!bin/**
+**/__pycache__

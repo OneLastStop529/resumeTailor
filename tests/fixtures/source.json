@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Synthetic Candidate",
+  "contact": ["candidate@example.invalid", "Example City"],
+  "skills": ["Python", "PostgreSQL", "Kubernetes"],
+  "education": ["BSc Computer Science, Example University"],
+  "experiences": [{
+    "id": "exp_demo",
+    "company": "Example Systems",
+    "title": "Backend Engineer",
+    "dates": "January 2020 - December 2024",
+    "location": "Remote",
+    "achievements": [
+      {"id": "ach_latency", "text": "Reduced API latency by 35% through PostgreSQL query optimization.", "verified": true},
+      {"id": "ach_platform", "text": "Built Python platform automation supporting 12 services on Kubernetes.", "verified": true},
+      {"id": "ach_mentor", "text": "Mentored 3 engineers through design reviews and incident response.", "verified": true},
+      {"id": "ach_unicode", "text": "Improved café service reliability — coordinated deployment reviews.", "verified": true}
+    ]
+  }]
+}

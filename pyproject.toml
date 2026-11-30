@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secure-resume-tailor"
+version = "2.0.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.9,<3", "reportlab>=4.2,<5", "python-docx>=1.1,<2", "pypdf>=5,<7", "fonttools>=4.50,<5", "requests>=2.32,<3"]
+
+[project.optional-dependencies]
+providers = ["openai>=1.50,<3", "anthropic>=0.40,<1"]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+convert = ["pdfplumber>=0.11,<1"]
+legacy-prep = ["fpdf2>=2.8,<3"]
+
+[project.scripts]
+resume-tailor = "resume_tailor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["resume_tailor*"]
+
+[tool.setuptools.package-data]
+resume_tailor = ["default_rules.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

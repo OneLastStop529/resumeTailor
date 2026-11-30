@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "language": "en",
+  "summary": [],
+  "skills": ["Python", "PostgreSQL", "Kubernetes"],
+  "experiences": [{"experience_id": "exp_demo", "bullets": [
+    {"text": "Reduced API latency by 35% through PostgreSQL query optimization.", "source_ids": ["ach_latency"]},
+    {"text": "Built Python platform automation supporting 12 services on Kubernetes.", "source_ids": ["ach_platform"]},
+    {"text": "Mentored 3 engineers through design reviews and incident response.", "source_ids": ["ach_mentor"]},
+    {"text": "Improved café service reliability — coordinated deployment reviews.", "source_ids": ["ach_unicode"]}
+  ]}]
+}

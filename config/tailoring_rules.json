@@ -1,0 +1,7 @@
+{
+  "max_pages": 1,
+  "max_bullets": 8,
+  "target_roles": ["mid-level backend engineer", "senior backend engineer", "platform engineer"],
+  "priorities": ["backend architecture", "distributed systems", "reliability", "platform automation", "operational ownership", "mentoring", "verified quantified impact"],
+  "language": "en"
+}

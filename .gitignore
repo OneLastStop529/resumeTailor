@@ -1,0 +1,56 @@
+# Secrets and authentication
+.env
+.env.*
+!.env.example
+*credentials*
+*secret*
+*cookie*
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.aws/
+.ssh/
+# Private source material, prompts, responses, and generated documents
+private/
+resumes/
+companies/
+outputs/
+artifacts/
+work/
+*resume*.json
+*resume*.md
+*resume*.txt
+*resume*.py
+*source*.json
+*review*.json
+*report*.json
+*prompt*.json
+*response*.json
+*_jd.*
+*.pdf
+*.docx
+*.doc
+*.png
+*.log
+# Explicitly maintained code and synthetic fixtures
+!bin/*.py
+!agents/*.md
+!tests/fixtures/*.json
+!tests/fixtures/*.md
+# Tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.DS_Store
+.idea/
+.vscode/

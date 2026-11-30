@@ -1,6 +1,6 @@
 # Resume Conversion Guide
 
-Convert your existing PDF or DOCX resume to Markdown format for use with the generic resume tailoring tools.
+Convert an original PDF or DOCX resume to Markdown for human curation into the new source JSON schema. Markdown is not accepted directly by the secure tailoring pipeline; see [migration](MIGRATION.md).
 
 ---
 
